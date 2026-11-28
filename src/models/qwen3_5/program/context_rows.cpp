@@ -20,14 +20,14 @@ ContextRowSet::ContextRowSet(std::span<const std::int32_t> subset_ids, std::int3
     }
     slot_of_.assign(static_cast<std::size_t>(vocab), -1);
     slots_.assign(static_cast<std::size_t>(capacity), -1);
-    holders_.assign(static_cast<std::size_t>(capacity), 0U);
+    holders_.assign(static_cast<std::size_t>(capacity), 0ULL);
 }
 
 void ContextRowSet::note(int lane, std::span<const std::int32_t> ids) {
     if (lane < 0 || lane >= kMaximumLanes) {
         throw std::invalid_argument("context row lane is outside the lane mask");
     }
-    const std::uint32_t bit = 1U << lane;
+    const std::uint64_t bit = 1ULL << lane;
     const auto vocab        = static_cast<std::int32_t>(slot_of_.size());
     for (const std::int32_t id : ids) {
         if (id < 0 || id >= vocab || in_subset_[static_cast<std::size_t>(id)] != 0) { continue; }
@@ -51,9 +51,9 @@ void ContextRowSet::note(int lane, std::span<const std::int32_t> ids) {
 
 void ContextRowSet::release_lane(int lane) noexcept {
     if (lane < 0 || lane >= kMaximumLanes) { return; }
-    const std::uint32_t bit = 1U << lane;
+    const std::uint64_t bit = 1ULL << lane;
     for (int slot = 0; slot < capacity(); ++slot) {
-        std::uint32_t& holders = holders_[static_cast<std::size_t>(slot)];
+        std::uint64_t& holders = holders_[static_cast<std::size_t>(slot)];
         if ((holders & bit) == 0) { continue; }
         holders &= ~bit;
         if (holders != 0) { continue; }

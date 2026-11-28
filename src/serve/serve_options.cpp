@@ -1641,9 +1641,12 @@ ServeOptions parse_arguments(int argc, char** argv, const std::vector<WordOrigin
     }
     // The Engine and each model's startup refine this: above 8 lanes only Inkling-2 and Qwen3.5-family
     // models whose rounds above 8 lanes draft nothing (--spec none, or --mtp-batch-drafts).
-    static_assert(kMaximumInkling2Concurrency == kMaximumConcurrency);
+    // NTDuck fork 2026-11-30: the CLI cap is the widest route (64); Inkling-2's batched-decode
+    // geometry stays at 16 and its core refines below this bound.
+    static_assert(kMaximumInkling2Concurrency <= kMaximumConcurrency);
     if (options.max_concurrency == 0 || options.max_concurrency > kMaximumConcurrency) {
-        throw std::invalid_argument("--max-concurrency must be in [1,16]");
+        throw std::invalid_argument("--max-concurrency must be in [1," +
+                                    std::to_string(kMaximumConcurrency) + "]");
     }
     if (options.max_pending_requests == 0) {
         throw std::invalid_argument("--max-pending-requests must be positive");

@@ -23,8 +23,8 @@ namespace ninfer::models::qwen3_5::detail {
 // (the next note of the same id, once a slot is free, takes one).
 class ContextRowSet {
 public:
-    // Lanes are bits of one 32-bit mask.
-    static constexpr int kMaximumLanes = 32;
+    // Lanes are bits of one 64-bit mask.
+    static constexpr int kMaximumLanes = 64;
 
     // `subset_ids` are the proposal head's rows' ids, each in [0,vocab); `capacity` is in
     // [1,kMaximumDraftContextRows] (ninfer/types.h).
@@ -46,7 +46,7 @@ private:
     std::vector<std::uint8_t> in_subset_;
     std::vector<std::int32_t> slot_of_;
     std::vector<std::int32_t> slots_;
-    std::vector<std::uint32_t> holders_;
+    std::vector<std::uint64_t> holders_;
     int size_            = 0;
     int first_free_      = 0;
     std::uint64_t version_ = 0;

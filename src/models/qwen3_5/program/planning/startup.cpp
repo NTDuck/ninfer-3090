@@ -1088,7 +1088,8 @@ void validate_target_options(const execution::Parameters& parameters, DeviceCont
             "progress_anchor_tokens needs the context cache: enable it or set 0");
     }
     if (options.max_concurrency == 0 || options.max_concurrency > kMaximumConcurrency) {
-        throw std::invalid_argument("max_concurrency must be in [1,16]");
+        throw std::invalid_argument("max_concurrency must be in [1," +
+                                    std::to_string(kMaximumConcurrency) + "]");
     }
     // Decode and verify rounds run the target's projections with the same Linear policies as
     // prefill, one call over every lane's verify columns. The cuBLAS prefill route has to stay out
@@ -1147,25 +1148,45 @@ void validate_target_options(const execution::Parameters& parameters, DeviceCont
                 "disabled speculative decoding requires draft_tokens=0 and the full proposal head");
         }
         break;
-    case SpeculativeBackend::Mtp:
+    case SpeculativeBackend::Mtp: {
+        const std::uint32_t max_drafts = std::min<std::uint32_t>(
+            kMtpDecodeMaximumDrafts,
+            (static_cast<std::uint32_t>(ops::kCublasPrefillMinTokens) - 1U) /
+                    options.max_concurrency -
+                1U);
         if (options.speculative.draft_tokens == 0 ||
-            options.speculative.draft_tokens > kMtpDecodeMaximumDrafts) {
-            throw std::invalid_argument("MTP draft window must be in [1,15]");
+            options.speculative.draft_tokens > max_drafts) {
+            throw std::invalid_argument(
+                "MTP draft window must be in [1," + std::to_string(max_drafts) + "]" +
+                (max_drafts < kMtpDecodeMaximumDrafts
+                     ? " at " + std::to_string(options.max_concurrency) + " lanes"
+                     : ""));
         }
         break;
+    }
     case SpeculativeBackend::DSpark:
         throw std::invalid_argument("--spec dspark is Inkling-2's DSpark drafter");
     case SpeculativeBackend::DFlash:
-    case SpeculativeBackend::DFlash2:
+    case SpeculativeBackend::DFlash2: {
         if (!parameters.draft || (options.speculative.backend == SpeculativeBackend::DFlash2) !=
                                      parameters.model.config().draft->dflash2.has_value()) {
             throw std::invalid_argument(
                 "selected masked draft backend is not supported by this target");
         }
-        if (options.speculative.draft_tokens == 0 || options.speculative.draft_tokens > 15) {
-            throw std::invalid_argument("masked draft window must be in [1,15]");
+        const std::uint32_t max_drafts = std::min<std::uint32_t>(
+            kDFlashDecodeMaximumDrafts,
+            (static_cast<std::uint32_t>(ops::kCublasPrefillMinTokens) - 1U) /
+                options.max_concurrency);
+        if (options.speculative.draft_tokens == 0 ||
+            options.speculative.draft_tokens > max_drafts) {
+            throw std::invalid_argument(
+                "masked draft window must be in [1," + std::to_string(max_drafts) + "]" +
+                (max_drafts < kDFlashDecodeMaximumDrafts
+                     ? " at " + std::to_string(options.max_concurrency) + " lanes"
+                     : ""));
         }
         break;
+    }
     }
     if (options.speculative.ngram_min_match < 4 || options.speculative.ngram_min_match > 64) {
         throw std::invalid_argument("n-gram minimum match must be in [4,64]");
@@ -1177,9 +1198,14 @@ void validate_target_options(const execution::Parameters& parameters, DeviceCont
         if (options.speculative.backend != SpeculativeBackend::DFlash2) {
             throw std::invalid_argument("n-gram copy drafting requires the DFlash2 backend");
         }
-        if (options.speculative.ngram_draft_tokens > kDFlashDecodeMaximumDrafts ||
+        const std::uint32_t max_copy_drafts = std::min<std::uint32_t>(
+            kDFlashDecodeMaximumDrafts,
+            (static_cast<std::uint32_t>(ops::kCublasPrefillMinTokens) - 1U) /
+                options.max_concurrency);
+        if (options.speculative.ngram_draft_tokens > max_copy_drafts ||
             options.speculative.ngram_draft_tokens < options.speculative.draft_tokens) {
-            throw std::invalid_argument("n-gram copy window must be in [draft_tokens,15]");
+            throw std::invalid_argument("n-gram copy window must be in [draft_tokens," +
+                                        std::to_string(max_copy_drafts) + "]");
         }
     }
     if (options.speculative.adaptive_draft_tokens != 0) {
