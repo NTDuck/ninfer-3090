@@ -2365,6 +2365,20 @@ int main() {
                           "/props did not report the effective --max-output-tokens cap");
     }
 
+    {
+        const ServeOptions max_lanes =
+            parse({"ninfer-serve", "model.ninfer", "--max-concurrency", "64"});
+        failures += check(max_lanes.max_concurrency == 64,
+                          "--max-concurrency 64 was not accepted");
+        bool refused_65 = false;
+        try {
+            (void)parse({"ninfer-serve", "model.ninfer", "--max-concurrency", "65"});
+        } catch (const std::invalid_argument& e) {
+            refused_65 = std::string_view(e.what()).find("[1,64]") != std::string_view::npos;
+        }
+        failures += check(refused_65, "--max-concurrency 65 was not refused with [1,64]");
+    }
+
     failures += config_strings_numbers_bools_arrays();
     failures += config_refuses_api_key();
     failures += config_unknown_key_names_file();
