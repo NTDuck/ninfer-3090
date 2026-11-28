@@ -15,7 +15,9 @@ namespace {
 
 static_assert(sizeof(GdnReplayFoldKernelRow) == 16);
 static_assert(alignof(GdnReplayFoldKernelRow) == 16);
-static_assert(sizeof(GdnReplayFoldKernelRows) == 128);
+// 1024 = 64 rows x 16 bytes after the 2026-11-28 high-concurrency raise
+// (row[8] = 128 before); keep in sync with GdnReplayFoldKernelRows in launch.h.
+static_assert(sizeof(GdnReplayFoldKernelRows) == 1024);
 static_assert(alignof(GdnReplayFoldKernelRows) == 16);
 static_assert(std::is_trivially_copyable_v<GdnReplayFoldKernelRows>);
 

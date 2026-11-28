@@ -19,7 +19,10 @@ struct alignas(16) GdnReplayFoldKernelRow {
 };
 
 struct alignas(16) GdnReplayFoldKernelRows {
-    GdnReplayFoldKernelRow row[8];
+    // 2026-11-28 (NTDuck high-concurrency follow-up): 64 rows to match
+    // kMaximumConcurrency = 64; passed by value as __grid_constant__ (~1 KiB
+    // kernel param, within the 32,764-byte CUDA limit).
+    GdnReplayFoldKernelRow row[64];
 };
 
 void launch_recurrent(const Tensor& q, const Tensor& k, const Tensor& v, const Tensor& g,

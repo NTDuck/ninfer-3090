@@ -9,7 +9,12 @@ namespace ninfer {
 namespace {
 
 constexpr std::size_t kRecordAlignment        = 256;
-constexpr std::int32_t kMaximumRecordCapacity = 8;
+// 2026-11-28 (NTDuck high-concurrency follow-up): raised from 8 to match
+// kMaximumConcurrency = 64 in include/ninfer/types.h — verify rounds fold one
+// replay row per active lane, so this must track the lane count, not the old
+// 8-lane scheduler cap. The fold kernel struct (GdnReplayFoldKernelRows) is
+// sized to the same value; both must move together.
+constexpr std::int32_t kMaximumRecordCapacity = 64;
 
 void require_positive(std::int32_t value, const char* label) {
     if (value <= 0) {

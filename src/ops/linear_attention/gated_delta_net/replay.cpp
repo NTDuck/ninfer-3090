@@ -19,7 +19,9 @@ namespace ninfer::ops {
 namespace {
 
 constexpr std::int32_t kStateDim    = detail::gated_delta_net::kStateDim;
-constexpr std::int32_t kMaximumRows = 8;
+// 2026-11-28 (NTDuck high-concurrency follow-up): raised from 8 to match
+// kMaximumRecordCapacity in gdn_replay_records.cpp and kMaximumConcurrency = 64.
+constexpr std::int32_t kMaximumRows = 64;
 
 bool aligned_to(const void* pointer, std::uintptr_t alignment) {
     return pointer != nullptr && (reinterpret_cast<std::uintptr_t>(pointer) & (alignment - 1)) == 0;
