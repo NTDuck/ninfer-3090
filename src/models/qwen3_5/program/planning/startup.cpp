@@ -783,6 +783,14 @@ WorkspacePlan build_workspace_plan(const SequencePlanImpl& plan) {
                 {
                     auto layer = layout.scope();
                     (void)workspace::dflash_context_layer(layout, config, *draft, tokens);
+                    if (tokens > 8 && !parameters.draft->layers.empty()) {
+                        const auto& dl = parameters.draft->layers.front();
+                        if (dl.context_key.weight.layout == QuantLayout::GgmlBlocks ||
+                            dl.context_value.weight.layout == QuantLayout::GgmlBlocks) {
+                            linear_scratch(layout, dl.context_key, tokens, tokens);
+                            linear_scratch(layout, dl.context_value, tokens, tokens);
+                        }
+                    }
                 }
                 return finish(layout);
             };

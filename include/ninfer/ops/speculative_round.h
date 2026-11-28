@@ -73,7 +73,7 @@ void speculative_prepare_verify_ids(const Tensor& anchors, const Tensor& drafts,
  * Logical shapes:
  *   All tensors are contiguous. copy_rows is I32 [B]; copy_drafts and drafts are I32 [K,B];
  *   candidates is I32 [16,K,B] and proposal_q is FP32 [16,K,B], or both are empty (a verifier
- *   without sparse planes). K>=1 and B in [1,8]. With sparse planes, token_domain >= 16 and every
+ *   without sparse planes). K>=1 and B in [1,64]. With sparse planes, token_domain >= 16 and every
  *   copy_drafts value of a flagged row is in [0,token_domain). Inputs and outputs do not overlap.
  *
  * Effects:

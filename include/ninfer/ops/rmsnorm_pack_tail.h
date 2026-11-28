@@ -11,7 +11,7 @@ namespace ninfer::ops {
  * them into one dense matrix.
  *
  * @details `input` is contiguous BF16 `[5120,W,B]`, `weight` is contiguous BF16 `[5120]`, and
- * `output` is contiguous BF16 `[5120,(W-1)B]`, for `W` in `[2,16]` and `B` in `[1,8]`. Dimension
+ * `output` is contiguous BF16 `[5120,(W-1)B]`, for `W` in `[2,16]` and `B` in `[1,64]`. Dimension
  * zero is stored fastest. For `b in [0,B)` and `i in [1,W-1]`, the ideal result is
  *
  * @f[

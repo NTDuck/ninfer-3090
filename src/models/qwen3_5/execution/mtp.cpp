@@ -28,8 +28,17 @@ std::size_t mtp_kv_workspace_bytes(const MtpProjectionParameters& parameters,
                                    const AttentionConfig& config, std::int32_t first,
                                    std::int32_t last) {
     if (parameters.rows) {
-        return ops::linear_pair_workspace_capacity_bytes((*parameters.rows)[1].weight,
-                                                         (*parameters.rows)[3].weight, first, last);
+        const auto& k = (*parameters.rows)[1];
+        const auto& v = (*parameters.rows)[3];
+        if (last > 8 && (k.weight.layout == QuantLayout::GgmlBlocks ||
+                         v.weight.layout == QuantLayout::GgmlBlocks)) {
+            return std::max(
+                ops::linear_workspace_capacity_bytes(k.weight.qtype, k.weight.n, k.weight.k,
+                                                     k.policy, first, last),
+                ops::linear_workspace_capacity_bytes(v.weight.qtype, v.weight.n, v.weight.k,
+                                                     v.policy, first, last));
+        }
+        return ops::linear_pair_workspace_capacity_bytes(k.weight, v.weight, first, last);
     }
     WorkspaceLayoutBuilder layout;
     (void)layout.alloc(DType::BF16, {dimension(config.query_width()), last});
@@ -84,8 +93,19 @@ void mtp_kv_projection(const Tensor& hidden, const MtpProjectionParameters& para
                        const AttentionConfig& config, Tensor& key, Tensor& value,
                        WorkspaceArena& workspace, cudaStream_t stream) {
     if (parameters.rows) {
-        ops::linear_pair(hidden, (*parameters.rows)[1].weight, (*parameters.rows)[3].weight, key,
-                         value, stream);
+        const auto& k = (*parameters.rows)[1];
+        const auto& v = (*parameters.rows)[3];
+        if (hidden.ne[1] > 8 && (k.weight.layout == QuantLayout::GgmlBlocks ||
+                                 v.weight.layout == QuantLayout::GgmlBlocks)) {
+            {
+                auto scope = workspace.scope();
+                ops::linear(hidden, k.weight, key, k.policy, workspace, stream);
+            }
+            auto scope = workspace.scope();
+            ops::linear(hidden, v.weight, value, v.policy, workspace, stream);
+            return;
+        }
+        ops::linear_pair(hidden, k.weight, v.weight, key, value, stream);
         return;
     }
     auto scope   = workspace.scope();

@@ -80,7 +80,11 @@ void gated_delta_net(const Tensor& q, const Tensor& k, const Tensor& v, const Te
 /**
  * One-token update for B independent state-pool slots. q/k are contiguous BF16 [128,Hqk,1,B],
  * v/out are BF16 [128,Hv,1,B], g/beta are FP32 [Hv,1,B], `ssm_states` is contiguous FP32
- * [128,128,Hv,Slots], and both selector tensors are contiguous device I32 [B]. B is in [1,16].
+<<<<<<< HEAD
+ * [128,128,Hv,Slots], and both selector tensors are contiguous device I32 [B]. B is in [1,64].
+=======
+ * [128,128,Hv,Slots], and both selector tensors are contiguous device I32 [B]. B is in [1,64].
+>>>>>>> d36233e4c (qwen3_5/ops: fall back from GGML linear_pair above 8 cols and update op header docs)
  * Row b reads source_state_slots[b] and publishes the transition to
  * destination_state_slots[b]; selectors may be equal for an in-place row. Destination slots are
  * distinct across active rows. `map` pairs value and Q/K heads as above. This form uses no arena

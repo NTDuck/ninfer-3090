@@ -17,7 +17,7 @@ namespace ninfer::ops {
 /**
  * Op: candidate_selector_path
  *
- * For K in [1,15] and B in [1,8], the inputs are contiguous candidate_ids I32 [16,K,B],
+ * For K in [1,15] and B in [1,64], the inputs are contiguous candidate_ids I32 [16,K,B],
  * unary_scores FP32 [16,K,B], projected_hidden BF16 [256,K,B], anchors I32 [B],
  * predecessor_codebook and successor_codebook BF16 [256,248320], base_positions I32 [B], and a
  * device-resident SamplingConfig[B]. Candidate rank is the fastest axis. The 16 candidate ids in

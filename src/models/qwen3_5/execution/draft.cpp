@@ -206,9 +206,24 @@ void append_context_impl(Context& state, const Tensor& features, const Tensor& p
                     key_raw.view({dimension(config.attention.key_width()), layer_columns});
                 Tensor value_flat =
                     value.view({dimension(config.attention.key_width()), layer_columns});
-                ops::linear_pair(layer_context, weight.context_key.weight,
-                                 weight.context_value.weight, key_flat, value_flat,
-                                 state.execution.device.stream);
+                if (layer_columns > 8 &&
+                    (weight.context_key.weight.layout == QuantLayout::GgmlBlocks ||
+                     weight.context_value.weight.layout == QuantLayout::GgmlBlocks)) {
+                    {
+                        auto scope = state.execution.work.scope();
+                        ops::linear(layer_context, weight.context_key.weight, key_flat,
+                                    weight.context_key.policy, state.execution.work,
+                                    state.execution.device.stream);
+                    }
+                    auto scope = state.execution.work.scope();
+                    ops::linear(layer_context, weight.context_value.weight, value_flat,
+                                weight.context_value.policy, state.execution.work,
+                                state.execution.device.stream);
+                } else {
+                    ops::linear_pair(layer_context, weight.context_key.weight,
+                                     weight.context_value.weight, key_flat, value_flat,
+                                     state.execution.device.stream);
+                }
                 Tensor key = layer_roots.key.view({dimension(config.attention.head_dim),
                                                    dimension(config.attention.num_key_value_heads),
                                                    layer_columns});
