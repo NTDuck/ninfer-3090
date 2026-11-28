@@ -40,10 +40,10 @@ namespace {
 constexpr std::int32_t kHeadDim             = 256;
 constexpr float kExpectedScale              = 0.0625f;
 constexpr std::int32_t kMaximumVerifyTokens = 16;
-constexpr std::int32_t kMaximumBatchSize    = 8;
-// One-column plain decode takes up to kMaximumConcurrency rows: each row is its own grid.z slice and
-// split-K partials scale with B, so the bound is a domain, not a tile.
-constexpr std::int32_t kMaximumPlainBatchSize = 16;
+constexpr std::int32_t kMaximumBatchSize      = 64;
+// NTDuck fork 2026-11-30: batch domains are flat 64 (verify and one-column plain decode share
+// the bound), so maximum_batch() returns it at every width.
+constexpr std::int32_t kMaximumPlainBatchSize = 64;
 
 constexpr std::int32_t maximum_batch(std::int32_t max_width) {
     return max_width == 1 ? kMaximumPlainBatchSize : kMaximumBatchSize;

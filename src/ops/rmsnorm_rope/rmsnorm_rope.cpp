@@ -14,7 +14,7 @@ namespace {
 constexpr std::int32_t kHeadDim       = 128;
 constexpr std::int32_t kQueryHeads    = 32;
 constexpr std::int32_t kKeyHeads      = 8;
-constexpr std::int32_t kMaximumBatch  = 8;
+constexpr std::int32_t kMaximumBatch  = 64;
 constexpr std::int32_t kMaximumSingle = 2048;
 
 bool aligned_to(const void* pointer, std::uintptr_t alignment) {
@@ -65,7 +65,7 @@ void rmsnorm_rope(const Tensor& positions, const Tensor& q_norm_weight, const Te
     const std::int32_t width = q.ne[2];
     if (width < 2 || width > 16) throw std::invalid_argument("rmsnorm_rope: pair W must be 2..16");
     if (batch < 1 || batch > kMaximumBatch) {
-        throw std::invalid_argument("rmsnorm_rope: pair B must be 1..8");
+        throw std::invalid_argument("rmsnorm_rope: pair B must be 1..64");
     }
     require_tensor(q, DType::BF16, {kHeadDim, kQueryHeads, width, batch}, "q");
     require_tensor(k, DType::BF16, {kHeadDim, kKeyHeads, width, batch}, "k");

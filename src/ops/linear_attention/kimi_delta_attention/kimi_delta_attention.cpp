@@ -128,7 +128,7 @@ BatchGeometry validate_batch_update(const Tensor& q, const Tensor& k, const Tens
                                     const Tensor& dt_bias, float lower_bound, float scale,
                                     const Tensor& ssm_states, const Tensor& state_slots,
                                     const Tensor& out) {
-    constexpr std::int32_t kMaximumBatch = 8;
+    constexpr std::int32_t kMaximumBatch = 64;
     require_dtype(q, DType::BF16, "q must be BF16");
     require_dtype(k, DType::BF16, "k must be BF16");
     require_dtype(v, DType::BF16, "v must be BF16");
@@ -147,7 +147,7 @@ BatchGeometry validate_batch_update(const Tensor& q, const Tensor& k, const Tens
     if (!detail::kimi_delta_attention::valid_heads(geometry.qk_heads, geometry.value_heads) ||
         geometry.batch <= 0 || geometry.batch > kMaximumBatch || q.ne[2] != 1) {
         throw std::invalid_argument("kimi_delta_attention: batch update requires Hqk>=1, Hv>=Hqk, "
-                                    "Hv%Hqk=0, B=1..8, and W=1");
+                                    "Hv%Hqk=0, B=1..64, and W=1");
     }
 
     require_shape(q, kStateDim, geometry.qk_heads, 1, geometry.batch, "q");

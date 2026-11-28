@@ -38,7 +38,7 @@ Nvfp4GdnProjectedWorkspace allocate_workspace(Allocator& allocator, LinearPolicy
 
 Nvfp4GdnConvPlan nvfp4_gdn_conv_resolve_plan(LinearPolicy policy, std::int32_t tokens,
                                              std::int32_t batch_size) {
-    if (tokens <= 0 || batch_size <= 0 || batch_size > 8) {
+    if (tokens <= 0 || batch_size <= 0 || batch_size > 64) {
         throw std::invalid_argument("nvfp4 gdn conv: invalid B/T domain");
     }
     if (!valid_dense_linear_policy(policy)) {

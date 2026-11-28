@@ -13,7 +13,7 @@ constexpr std::int32_t kSparseMaxDrafts    = 15;
 constexpr std::int32_t kSparseCandidates   = 16;
 constexpr std::int32_t kSparsePhysicalRows = 248320;
 constexpr std::int32_t kSparseTokenDomain  = 248077;
-constexpr std::int32_t kSparseMaxBatch     = 8;
+constexpr std::int32_t kSparseMaxBatch     = 64;
 
 void require_contiguous_nonnull(const Tensor& t, const char* op, const char* name) {
     if (!t.is_contiguous()) {
@@ -143,7 +143,7 @@ void speculative_overlay_copy_proposals(const Tensor& copy_rows, const Tensor& c
     const std::int32_t batch = drafts.ne[1];
     if (k < 1 || batch < 1 || batch > kSparseMaxBatch) {
         throw std::invalid_argument(
-            "speculative_overlay_copy_proposals: K must be >=1 and B must be in [1,8]");
+            "speculative_overlay_copy_proposals: K must be >=1 and B must be in [1,64]");
     }
     require_vector(copy_rows, DType::I32, batch, op, "copy_rows");
     require_matrix(copy_drafts, DType::I32, k, batch, op, "copy_drafts");
@@ -228,7 +228,7 @@ void speculative_accept_sparse_drafts(
     const std::int32_t columns = k + 1;
     const std::int32_t batch   = drafts.ne[1];
     if (batch < 1 || batch > kSparseMaxBatch) {
-        throw std::invalid_argument("speculative_accept_sparse_drafts: B must be 1..8");
+        throw std::invalid_argument("speculative_accept_sparse_drafts: B must be 1..64");
     }
     require_matrix(target_tokens, DType::I32, columns, batch, op, "target_tokens");
     require_tensor3(logits, DType::BF16, kSparsePhysicalRows, columns, batch, op, "logits");

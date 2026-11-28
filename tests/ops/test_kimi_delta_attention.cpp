@@ -563,7 +563,7 @@ int graph_replay_case() {
 
 int batch_contract_rejection_cases() {
     constexpr int heads          = 2;
-    constexpr int batch_capacity = 9;
+    constexpr int batch_capacity = 65;
     DeviceBuffer vectors(static_cast<std::size_t>(kStateDim) * heads * batch_capacity *
                          sizeof(std::uint16_t));
     DeviceBuffer beta_buffer(static_cast<std::size_t>(heads) * batch_capacity *
@@ -594,8 +594,8 @@ int batch_contract_rejection_cases() {
     };
 
     int failures = 0;
-    if (!rejects(1, 9, DType::I32)) {
-        std::cerr << "kimi_delta_attention batch update accepted B=9\n";
+    if (!rejects(1, 65, DType::I32)) {
+        std::cerr << "kimi_delta_attention batch update accepted B=65\n";
         ++failures;
     }
     if (!rejects(2, 2, DType::I32)) {
