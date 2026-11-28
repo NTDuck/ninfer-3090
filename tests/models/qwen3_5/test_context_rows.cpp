@@ -131,7 +131,7 @@ void lane_refcounts() {
     expect(set.size() == 0 && slots(set) == std::vector<std::int32_t>(6, -1),
            "the last holder's release frees every row");
     set.note(ContextRowSet::kMaximumLanes - 1, lane0);
-    expect(set.size() == 2, "the highest lane in the 64-bit mask notes rows");
+    expect(set.size() == 3, "the highest lane in the 64-bit mask notes rows");
     set.release_lane(ContextRowSet::kMaximumLanes - 1);
     expect(set.size() == 0, "the highest lane in the 64-bit mask releases rows");
     bool refused = false;

@@ -2,6 +2,10 @@ ninfer_add_test(ninfer_qwen3_5_loading_real_test
   SOURCES "${CMAKE_CURRENT_LIST_DIR}/test_loading_real.cpp"
   LIBRARIES ninfer_model_loading)
 
+ninfer_add_test(ninfer_qwen3_5_concurrency_window_clamps_real_test
+  SOURCES "${CMAKE_CURRENT_LIST_DIR}/test_concurrency_window_clamps_real.cpp"
+  LIBRARIES ninfer_engine)
+
 ninfer_add_test(ninfer_qwen3_5_loading_test
   SOURCES "${CMAKE_CURRENT_LIST_DIR}/test_loading.cpp"
   LIBRARIES ninfer_model_loading)
@@ -305,7 +309,8 @@ set(ninfer_qwen3_5_real_tests
   ninfer_qwen3_5_lora_real_test
   ninfer_qwen3_5_control_vector_real_test
   ninfer_qwen3_5_stages_real_test
-  ninfer_qwen3_5_suspend_real_test)
+  ninfer_qwen3_5_suspend_real_test
+  ninfer_qwen3_5_concurrency_window_clamps_real_test)
 set_tests_properties(${ninfer_qwen3_5_real_tests} PROPERTIES
   SKIP_RETURN_CODE 77
   RUN_SERIAL TRUE

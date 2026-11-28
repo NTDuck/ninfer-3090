@@ -426,7 +426,7 @@ std::string usage_text(std::string_view program) {
         << "Options:\n"
         << "  --weights <path>            required .ninfer artifact\n"
         << "  --corpus <path>             token-id corpus (default: " << kDefaultCorpusPath << ")\n"
-        << "  --concurrency <1..8>       simultaneous requests per repetition (default: 1)\n"
+        << "  --concurrency <1..64>      simultaneous requests per repetition (default: 1)\n"
         << "  --grammar-file <path>      constrain output with GBNF\n"
         << "  --json-object              constrain output to a JSON object\n"
         << "  --json-schema-file <path>  constrain output with JSON Schema\n"
@@ -619,8 +619,9 @@ BenchOptions parse_args(int argc, char** argv) {
                                     std::string(kCommunityPreset));
     }
     if (!saw_artifact) { throw std::invalid_argument("--weights is required"); }
-    if (options.concurrency > kMaximumConcurrency) {
-        throw std::invalid_argument("--concurrency must be in [1,8]");
+    if (options.concurrency == 0 || options.concurrency > kMaximumConcurrency) {
+        throw std::invalid_argument("--concurrency must be in [1," +
+                                    std::to_string(kMaximumConcurrency) + "]");
     }
     if (options.mixed_constraints && (!options.constraint || options.concurrency < 2)) {
         throw std::invalid_argument(
