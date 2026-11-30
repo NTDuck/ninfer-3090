@@ -415,14 +415,16 @@ SelectFixture build_select(const std::vector<std::int32_t>& positions, Keys keys
         switch (keys) {
         case Keys::Random: v = random_bf16(rng, kDi, 1.0); break;
         case Keys::Grid: v = grid_bf16(rng, kDi); break;
-        case Keys::Ties: v = period[b % extra]; break;
+        // clear+insert, not assign: GCC 14 -Wfree-nonheap-object false positive on the
+        // copy-assign reallocation path when this loop is fully inlined (2026-11-30).
+        case Keys::Ties: v.clear(); v.insert(v.end(), period[b % extra].begin(), period[b % extra].end()); break;
         case Keys::ZeroHeavy: v = perturbed(rng, u, positive[b] ? 1.0 : -1.0, 0.3); break;
         case Keys::Concentrated: v = perturbed(rng, base, 1.0, 0.02); break;
         case Keys::NearTies:
             if (b % 2 == 0) {
                 v = random_bf16(rng, kDi, 1.0);
             } else {
-                v.assign(f.keys.end() - kDi, f.keys.end());
+                v.clear(); v.insert(v.end(), f.keys.end() - kDi, f.keys.end());
                 const int e = (b / 2) % kDi;
                 v[e]        = static_cast<std::uint16_t>(v[e] + 1);
             }

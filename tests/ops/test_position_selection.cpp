@@ -216,7 +216,11 @@ std::vector<std::int32_t> top_oracle(const TopCase& c) {
         std::vector<int> order(n);
         std::iota(order.begin(), order.end(), 0);
         std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return row[a] > row[b]; }); // equal scores keep position order
-        std::vector<int> chosen(order.begin(), order.begin() + m);
+        // reserve+insert, not range-ctor: GCC 14 -Wfree-nonheap-object false positive on
+        // the range-construction path once run_top inlines this oracle (2026-11-30).
+        std::vector<int> chosen;
+        chosen.reserve(static_cast<std::size_t>(m));
+        chosen.insert(chosen.end(), order.begin(), order.begin() + m);
         std::sort(chosen.begin(), chosen.end());
         for (int i = 0; i < m; ++i) { out[static_cast<std::size_t>(s) * c.k + i] = chosen[i] + c.offset; }
     }
